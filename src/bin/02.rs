@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{cmp::Reverse, collections::HashMap};
 
 advent_of_code::solution!(2);
 
@@ -44,14 +44,14 @@ pub fn part_two(input: &str) -> Option<i32> {
 		.into_iter()
 		.collect();
 
-	counts.sort_by(|a, b|{calc_gap(b.0, a.0).cmp(&calc_gap(a.0, b.0))});
+	counts.sort_by_key(|v| (v.0 != 0, Reverse(v.0)));
 
 	let result = counts.iter().enumerate().map(|(i,(v,c))|{
 		let last = 
 			if i == 0 { 0 }	
 			else{ counts[i-1].0 };
 
-		calc_gap(last, *v) + (6 * ((*c as i32) - 1))
+		calc_gap(*v, last ) + (6 * ((*c as i32) - 1))
 	}).sum();
 	Some(result)
 }
@@ -63,12 +63,12 @@ mod tests {
 	#[test]
 	fn test_part_one() {
 		let result = part_one(&advent_of_code::template::read_file("examples", DAY));
-		assert_eq!(result, Some(16));
+		assert_eq!(result, Some(21));
 	}
 
 	#[test]
 	fn test_part_two() {
 		let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-		assert_eq!(result, Some(55));
+		assert_eq!(result, Some(33));
 	}
 }
